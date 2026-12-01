@@ -1,6 +1,6 @@
 package com.tzz.student.ui;
 
-import com.tzz.student.dao.StudentDao;
+import com.tzz.student.dao.StudentRepository;
 import com.tzz.student.model.Student;
 
 import javax.swing.BorderFactory;
@@ -18,7 +18,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class StudentFrame extends JFrame {
-    private final StudentDao studentDao;
+    private final StudentRepository studentDao;
     private final JTextField idField = new JTextField();
     private final JTextField nameField = new JTextField();
     private final JTextField sexField = new JTextField();
@@ -27,7 +27,7 @@ public class StudentFrame extends JFrame {
     private final JTextField addressField = new JTextField();
     private final JTextArea resultArea = new JTextArea(12, 40);
 
-    public StudentFrame(StudentDao studentDao) {
+    public StudentFrame(StudentRepository studentDao) {
         super("学生信息管理");
         this.studentDao = studentDao;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
