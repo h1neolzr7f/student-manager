@@ -1,0 +1,16 @@
+# Compiled class & build output
+*.class
+out/
+bin/
+build/
+target/
+
+# Local DB credentials (use db.properties.example as template)
+db.properties
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
