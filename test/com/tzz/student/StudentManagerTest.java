@@ -1,9 +1,12 @@
 package com.tzz.student;
 
+import com.tzz.student.dao.CsvFileStudentRepository;
 import com.tzz.student.dao.InMemoryStudentRepository;
 import com.tzz.student.model.Student;
 import com.tzz.student.service.StudentService;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
@@ -88,6 +91,23 @@ public class StudentManagerTest {
         svc.deleteStudent("S202604");
         check(svc.listAll().size() == 3, "delete decrements count");
         expectThrows(SQLException.class, () -> svc.deleteStudent("NONEXISTENT"), "missing delete throws");
+
+        // 7b. CSV import round-trip & atomic CsvFileStudentRepository persistence
+        Path tmpCsv = Files.createTempFile("student-manager-test-", ".csv");
+        try {
+            Files.deleteIfExists(tmpCsv);
+            CsvFileStudentRepository fileRepo1 = new CsvFileStudentRepository(tmpCsv);
+            StudentService fileSvc1 = new StudentService(fileRepo1);
+            int imported = fileSvc1.importCsv(csv);
+            check(imported == 4, "importCsv parsed all 4 rows including quoted commas & neutralized formulas");
+
+            CsvFileStudentRepository fileRepo2 = new CsvFileStudentRepository(tmpCsv);
+            check(fileRepo2.findAll().size() == 4, "CsvFileStudentRepository reloads all 4 rows from disk");
+            check(fileRepo2.findById("S202604").orElseThrow().getAddress().equals("addr, with \"quotes\""),
+                    "CsvFileStudentRepository preserves quoted commas & quotes across reload");
+        } finally {
+            Files.deleteIfExists(tmpCsv);
+        }
 
         // 8. Reproducible 10,000-record throughput benchmark
         InMemoryStudentRepository benchRepo = new InMemoryStudentRepository();
